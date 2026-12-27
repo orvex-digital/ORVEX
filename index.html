@@ -709,6 +709,139 @@
       </div>
     </section>
 
+<style>
+  .orvex-text-tool {
+    max-width: 850px;
+    margin: 35px auto;
+    padding: 24px;
+    border: 1px solid #263653;
+    border-radius: 18px;
+    background: #111d32;
+    color: #fff;
+  }
+  .orvex-text-tool textarea {
+    width: 100%;
+    min-height: 180px;
+    padding: 15px;
+    border-radius: 12px;
+    border: 1px solid #52627c;
+    background: #0b1425;
+    color: white;
+    font: inherit;
+    resize: vertical;
+    box-sizing: border-box;
+  }
+  .orvex-stats, .orvex-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .orvex-stat {
+    flex: 1;
+    min-width: 100px;
+    padding: 13px;
+    border-radius: 10px;
+    background: #1b2b46;
+    text-align: center;
+  }
+  .orvex-stat strong {
+    display: block;
+    color: #58d9ef;
+    font-size: 23px;
+  }
+  .orvex-actions button {
+    flex: 1;
+    min-width: 110px;
+    padding: 12px;
+    border: 0;
+    border-radius: 10px;
+    background: #5368ed;
+    color: white;
+    font: inherit;
+    cursor: pointer;
+  }
+  #orvex-message {
+    color: #58d9ef;
+    min-height: 24px;
+  }
+</style>
+
+<section id="text-tools">
+  <div class="container">
+    <div class="section-heading">
+      <span>ORVEX TEXT TOOLS</span>
+      <h2>أدوات النصوص</h2>
+      <p>أداة مجانية لتحليل النص وتنظيمه. النص يظل داخل متصفحك.</p>
+    </div>
+
+    <div class="orvex-text-tool">
+      <label for="orvex-input">اكتب النص أو الصقه هنا</label>
+      <textarea id="orvex-input" placeholder="ابدأ بكتابة النص هنا..."></textarea>
+
+      <div class="orvex-stats" aria-live="polite">
+        <div class="orvex-stat"><strong id="orvex-words">0</strong>كلمة</div>
+        <div class="orvex-stat"><strong id="orvex-chars">0</strong>حرف</div>
+        <div class="orvex-stat"><strong id="orvex-no-spaces">0</strong>حرف بدون مسافات</div>
+      </div>
+
+      <div class="orvex-actions">
+        <button type="button" id="orvex-clean">تنظيف المسافات</button>
+        <button type="button" id="orvex-copy">نسخ النص</button>
+        <button type="button" id="orvex-clear">مسح النص</button>
+      </div>
+      <p id="orvex-message" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<script>
+(() => {
+  const input = document.getElementById("orvex-input");
+  const words = document.getElementById("orvex-words");
+  const chars = document.getElementById("orvex-chars");
+  const noSpaces = document.getElementById("orvex-no-spaces");
+  const message = document.getElementById("orvex-message");
+
+  function updateStats() {
+    const value = input.value;
+    const trimmed = value.trim();
+    words.textContent = trimmed ? trimmed.split(/\s+/u).length : 0;
+    chars.textContent = value.length;
+    noSpaces.textContent = value.replace(/\s/gu, "").length;
+  }
+
+  input.addEventListener("input", updateStats);
+
+  document.getElementById("orvex-clean").addEventListener("click", () => {
+    input.value = input.value.replace(/\s+/gu, " ").trim();
+    updateStats();
+    message.textContent = "تم تنظيف المسافات.";
+  });
+
+  document.getElementById("orvex-copy").addEventListener("click", async () => {
+    if (!input.value) {
+      message.textContent = "اكتب نصًا أولًا.";
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(input.value);
+      message.textContent = "تم نسخ النص.";
+    } catch (error) {
+      message.textContent = "تعذر النسخ تلقائيًا؛ انسخ النص يدويًا.";
+    }
+  });
+
+  document.getElementById("orvex-clear").addEventListener("click", () => {
+    input.value = "";
+    updateStats();
+    message.textContent = "تم مسح النص.";
+  });
+
+  updateStats();
+})();
+</script>
+
     <section id="about">
       <div class="container">
         <div class="feature-box">
