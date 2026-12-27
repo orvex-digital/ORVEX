@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090D1C">
+  <meta name="description" content="ORVEX - منصة تجمع أدوات الذكاء الاصطناعي والخدمات والأدوات الرقمية في مكان واحد.">
+  <title>ORVEX — AI & Digital Ecosystem</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #090D1C;
+      --surface: #11182B;
+      --surface2: #171F36;
+      --purple: #917BFF;
+      --cyan: #58D9E8;
+      --white: #F7F8FF;
+      --muted: #A0A9C0;
+      --border: rgba(255,255,255,.09);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: 'Cairo', sans-serif;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    .container {
+      width: min(1160px, 91%);
+      margin: auto;
+    }
+
+    /* Navigation */
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(9,13,28,.88);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    nav {
+      height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .logo {
+      font-family: Arial, sans-serif;
+      font-size: 29px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      background: linear-gradient(110deg, #fff, #A99BFF, #58D9E8);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .nav-links a:hover {
+      color: white;
+    }
+
+    .nav-button {
+      padding: 10px 20px;
+      border: 1px solid rgba(145,123,255,.5);
+      background: rgba(145,123,255,.12);
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* Hero */
+
+    .hero {
+      position: relative;
+      padding: 105px 0 85px;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      width: 600px;
+      height: 450px;
+      border-radius: 50%;
+      background: rgba(105,78,255,.17);
+      filter: blur(110px);
+      top: -180px;
+      right: 50%;
+      transform: translateX(50%);
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 16px;
+      background: rgba(145,123,255,.1);
+      border: 1px solid rgba(145,123,255,.28);
+      border-radius: 30px;
+      color: #C1B5FF;
+      font-size: 12px;
+      margin-bottom: 27px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      background: var(--cyan);
+      border-radius: 50%;
+      box-shadow: 0 0 12px var(--cyan);
+    }
+
+    .hero h1 {
+      font-size: clamp(38px, 7vw, 76px);
+      font-weight: 900;
+      line-height: 1.3;
+      max-width: 850px;
+      margin: auto;
+    }
+
+    .gradient {
+      background: linear-gradient(100deg, #A18BFF, #5CE0E9);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .hero p {
+      max-width: 650px;
+      margin: 22px auto 30px;
+      color: var(--muted);
+      line-height: 2.1;
+      font-size: 15px;
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 13px;
+      flex-wrap: wrap;
+    }
+
+    .primary-btn, .secondary-btn {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      padding: 14px 25px;
+      border-radius: 11px;
+      font-weight: 800;
+      font-size: 14px;
+      transition: .2s;
+    }
+
+    .primary-btn {
+      color: #090D1C;
+      background: linear-gradient(110deg, #A18BFF, #61DCE9);
+      box-shadow: 0 8px 30px rgba(111,112,255,.18);
+    }
+
+    .secondary-btn {
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.04);
+    }
+
+    .primary-btn:hover, .secondary-btn:hover {
+      transform: translateY(-3px);
+    }
+
+    /* Decorative panel */
+
+    .visual {
+      position: relative;
+      max-width: 750px;
+      margin: 65px auto 0;
+      padding: 20px;
+      border: 1px solid rgba(255,255,255,.13);
+      border-radius: 20px;
+      background: linear-gradient(145deg, rgba(27,36,65,.9), rgba(14,19,37,.9));
+      box-shadow: 0 25px 90px rgba(0,0,0,.3);
+    }
+
+    .visual-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .visual-title {
+      font-size: 13px;
+      color: #C9D0E2;
+      font-weight: 700;
+    }
+
+    .window-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .window-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #8472F5;
+    }
+
+    .visual-grid {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 12px;
+      padding-top: 18px;
+    }
+
+    .visual-item {
+      background: rgba(255,255,255,.045);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 8px;
+      text-align: center;
+    }
+
+    .visual-icon {
+      font-size: 25px;
+      margin-bottom: 8px;
+    }
+
+    .visual-item strong {
+      display: block;
+      font-size: 12px;
+    }
+
+    .visual-item small {
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    /* Sections */
+
+    section {
+      padding: 75px 0;
+    }
+
+    .section-heading {
+      text-align: center;
+      margin-bottom: 38px;
+    }
+
+    .section-heading span {
+      color: var(--purple);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .section-heading h2 {
+      font-size: clamp(25px, 4vw, 38px);
+      margin: 9px 0;
+    }
+
+    .section-heading p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* Services */
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(4,1fr);
+      gap: 17px;
+    }
+
+    .service-card {
+      min-height: 215px;
+      padding: 23px 19px;
+      background: linear-gradient(145deg, #151D33, #101629);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      transition: .25s;
+    }
+
+    .service-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(145,123,255,.55);
+    }
+
+    .service-icon {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 13px;
+      background: rgba(145,123,255,.13);
+      font-size: 23px;
+      margin-bottom: 18px;
+    }
+
+    .service-card h3 {
+      font-size: 16px;
+      margin-bottom: 9px;
+    }
+
+    .service-card p {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.9;
+    }
+
+    .status {
+      display: inline-block;
+      margin-top: 17px;
+      padding: 5px 10px;
+      border-radius: 20px;
+      background: rgba(255,255,255,.06);
+      color: #C3C9D8;
+      font-size: 10px;
+    }
+
+    /* Feature */
+
+    .feature-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 35px;
+      padding: 35px;
+      border-radius: 22px;
+      border: 1px solid var(--border);
+      background: linear-gradient(120deg, #171E38, #101629);
+    }
+
+    .feature-box h2 {
+      font-size: 29px;
+      line-height: 1.6;
+      margin: 12px 0;
+    }
+
+    .feature-box p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 2.1;
+    }
+
+    .feature-art {
+      min-height: 220px;
+      display: grid;
+      place-items: center;
+      border-radius: 18px;
+      background:
+        radial-gradient(circle at center, rgba(145,123,255,.3), transparent 65%),
+        #101629;
+      border: 1px solid var(--border);
+    }
+
+    .feature-art div {
+      font-size: 75px;
+      filter: drop-shadow(0 0 25px rgba(145,123,255,.6));
+    }
+
+    /* Search */
+
+    .search-box {
+      max-width: 580px;
+      margin: 25px auto 0;
+      display: flex;
+      gap: 10px;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: var(--surface);
+    }
+
+    .search-box input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: white;
+      padding: 10px;
+      font-size: 13px;
+    }
+
+    .search-box button {
+      border: 0;
+      border-radius: 9px;
+      padding: 9px 17px;
+      background: var(--purple);
+      color: #090D1C;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    #search-message {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 15px;
+      min-height: 20px;
+    }
+
+    /* Footer */
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 35px 0;
+      text-align: center;
+    }
+
+    footer .logo {
+      display: inline-block;
+      margin-bottom: 12px;
+    }
+
+    footer p {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 2;
+    }
+
+    .copyright {
+      margin-top: 20px;
+      color: #737E97;
+      font-size: 11px;
+    }
+
+    @media(max-width:850px) {
+      .services-grid {
+        grid-template-columns: repeat(2,1fr);
+      }
+
+      .feature-box {
+        grid-template-columns: 1fr;
+      }
+
+      .feature-art {
+        min-height: 170px;
+      }
+    }
+
+    @media(max-width:600px) {
+      nav {
+        height: 68px;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .logo {
+        font-size: 25px;
+      }
+
+      .nav-button {
+        padding: 8px 12px;
+        font-size: 11px;
+      }
+
+      .hero {
+        padding: 75px 0 55px;
+      }
+
+      .hero p {
+        font-size: 13px;
+      }
+
+      .visual {
+        margin-top: 45px;
+        padding: 13px;
+      }
+
+      .visual-grid {
+        gap: 7px;
+      }
+
+      .visual-item {
+        padding: 13px 5px;
+      }
+
+      .visual-item strong {
+        font-size: 10px;
+      }
+
+      .services-grid {
+        gap: 10px;
+      }
+
+      .service-card {
+        padding: 16px 13px;
+        min-height: 205px;
+      }
+
+      .service-card h3 {
+        font-size: 14px;
+      }
+
+      .service-card p {
+        font-size: 11px;
+      }
+
+      section {
+        padding: 55px 0;
+      }
+
+      .feature-box {
+        padding: 22px;
+      }
+
+      .feature-box h2 {
+        font-size: 23px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="container">
+      <nav>
+        <a class="logo" href="#home">ORVEX</a>
+
+        <div class="nav-links">
+          <a href="#home">الرئيسية</a>
+          <a href="#services">الأدوات</a>
+          <a href="#about">عن المنصة</a>
+        </div>
+
+        <a href="#services" class="nav-button">اكتشف ORVEX ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <section class="hero" id="home">
+      <div class="container hero-content">
+
+        <div class="eyebrow">
+          <span class="dot"></span>
+          عالم رقمي أكثر ذكاءً
+        </div>
+
+        <h1>
+          أنجز أكثر.<br>
+          وفكر <span class="gradient">بذكاء أكبر.</span>
+        </h1>
+
+        <p>
+          اكتشف عالمًا يجمع الذكاء الاصطناعي والأدوات الرقمية
+          والخدمات الذكية في تجربة واحدة، بسيطة وسهلة الاستخدام.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#services" class="primary-btn">استكشف المنصة ↗</a>
+          <a href="#about" class="secondary-btn">اكتشف رؤيتنا</a>
+        </div>
+
+        <div class="visual">
+          <div class="visual-top">
+            <div class="visual-title">ORVEX DIGITAL EXPERIENCE</div>
+            <div class="window-dots">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+
+          <div class="visual-grid">
+            <div class="visual-item">
+              <div class="visual-icon">✦</div>
+              <strong>AI Intelligence</strong>
+              <small>ذكاء اصطناعي</small>
+            </div>
+
+            <div class="visual-item">
+              <div class="visual-icon">◈</div>
+              <strong>Digital Tools</strong>
+              <small>أدوات رقمية</small>
+            </div>
+
+            <div class="visual-item">
+              <div class="visual-icon">⌘</div>
+              <strong>Smart Work</strong>
+              <small>إنجاز أذكى</small>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section id="services">
+      <div class="container">
+
+        <div class="section-heading">
+          <span>EXPLORE THE ECOSYSTEM</span>
+          <h2>كل ما تحتاجه في مكان واحد</h2>
+          <p>أقسام ORVEX التي نعمل على تطويرها.</p>
+        </div>
+
+        <div class="services-grid" id="service-grid">
+
+          <article class="service-card" data-search="ذكاء اصطناعي ai">
+            <div class="service-icon">✦</div>
+            <h3>أدوات الذكاء الاصطناعي</h3>
+            <p>تجارب ذكية تساعدك في الكتابة والتفكير وإنجاز المهام.</p>
+            <span class="status">قيد التطوير</span>
+          </article>
+
+          <article class="service-card" data-search="صوت تحويل كلام نص تفريغ">
+            <div class="service-icon">♫</div>
+            <h3>الصوت والكلام</h3>
+            <p>تحويل الصوت إلى نص، والتعامل مع المحتوى الصوتي.</p>
+            <span class="status">قيد التطوير</span>
+          </article>
+
+          <article class="service-card" data-search="ملفات pdf مستندات documents">
+            <div class="service-icon">▤</div>
+            <h3>أدوات الملفات</h3>
+            <p>أدوات عملية للتعامل مع المستندات والملفات الرقمية.</p>
+            <span class="status">قيد التطوير</span>
+          </article>
+
+          <article class="service-card" data-search="صور تصميم image">
+            <div class="service-icon">▧</div>
+            <h3>أدوات الصور</h3>
+            <p>خدمات تساعدك في التعامل مع الصور والمحتوى البصري.</p>
+            <span class="status">قيد التطوير</span>
+          </article>
+
+          <article class="service-card" data-search="ترجمة لغات translation">
+            <div class="service-icon">文</div>
+            <h3>الترجمة واللغات</h3>
+            <p>تسهيل التعامل مع النصوص والمحتوى بلغات مختلفة.</p>
+            <span class="status">قيد التطوير</span>
+          </article>
+
+          <article class="service-card" data-search="فيديو subtitles video">
+            <div class="service-icon">▷</div>
+            <h3>أدوات الفيديو</h3>
+            <p>أفكار وأدوات لمعالجة محتوى الفيديو والنصوص المصاحبة.</p>
+            <span class="status">قيد التطوير</span>
+          </article>
+
+          <article class="service-card" data-search="منتجات رقمية digital products">
+            <div class="service-icon">◇</div>
+            <h3>المنتجات الرقمية</h3>
+            <p>مساحة للمنتجات والموارد الرقمية المفيدة.</p>
+            <span class="status">قيد التطوير</span>
+          </article>
+
+          <article class="service-card" data-search="مهام workflows سير العمل">
+            <div class="service-icon">⌘</div>
+            <h3>مسارات العمل الذكية</h3>
+            <p>ربط عدة خطوات لإنجاز مهمة واحدة بطريقة منظمة.</p>
+            <span class="status">قيد التطوير</span>
+          </article>
+
+        </div>
+
+        <div class="search-box">
+          <input id="service-search" type="search" placeholder="ابحث عن أداة أو خدمة...">
+          <button id="search-button">بحث</button>
+        </div>
+
+        <p id="search-message" aria-live="polite"></p>
+
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="container">
+        <div class="feature-box">
+
+          <div>
+            <span class="gradient">THE ORVEX VISION</span>
+            <h2>التكنولوجيا لازم تسهّل حياتك، مش تعقّدها.</h2>
+            <p>
+              رؤيتنا هي بناء منصة رقمية تجمع أدوات مفيدة
+              وتجارب ذكية في مكان واحد، مع الاهتمام بالبساطة
+              والسرعة وسهولة الاستخدام.
+            </p>
+          </div>
+
+          <div class="feature-art">
+            <div>✧</div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container">
+      <a class="logo" href="#home">ORVEX</a>
+      <p>AI & DIGITAL ECOSYSTEM</p>
+      <p>كل أدواتك الرقمية في مكان واحد.</p>
+      <div class="copyright">
+        © <span id="year"></span> ORVEX. All rights reserved.
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const searchInput = document.getElementById("service-search");
+    const searchButton = document.getElementById("search-button");
+    const cards = document.querySelectorAll(".service-card");
+    const message = document.getElementById("search-message");
+
+    function searchServices() {
+      const query = searchInput.value.trim().toLowerCase();
+      let count = 0;
+
+      cards.forEach(card => {
+        const content = (
+          card.innerText + " " + card.dataset.search
+        ).toLowerCase();
+
+        const matched = content.includes(query);
+
+        card.style.display = matched ? "" : "none";
+
+        if (matched) count++;
+      });
+
+      if (!query) {
+        message.textContent = "";
+      } else if (count > 0) {
+        message.textContent = "تم العثور على " + count + " أقسام.";
+      } else {
+        message.textContent = "لا توجد أقسام مطابقة لبحثك.";
+      }
+    }
+
+    searchButton.addEventListener("click", searchServices);
+
+    searchInput.addEventListener("input", searchServices);
+
+    searchInput.addEventListener("keydown", event => {
+      if (event.key === "Enter") searchServices();
+    });
+
+    document.getElementById("year").textContent =
+      new Date().getFullYear();
+  </script>
+
+</body>
+</html>
