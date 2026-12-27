@@ -1007,5 +1007,100 @@ $('orvex-status').textContent='تمت المعالجة. الحجم الناتج:
 };
 })();
   </script>
+  
+<section id="orvex-extra" dir="rtl" style="max-width:900px;margin:30px auto;padding:20px;background:#111a30;color:white;border-radius:16px">
+  <h2>مركز أدوات ORVEX</h2>
+
+  <div style="padding:15px;margin:15px 0;background:#202b46;border-radius:12px">
+    <h3>1. قارئ الملفات النصية</h3>
+    <input type="file" id="ox-file" accept=".txt,.csv,.json,.md">
+    <pre id="ox-file-result" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+    <button type="button" id="ox-json">تنسيق JSON</button>
+    <button type="button" id="ox-download">تنزيل TXT</button>
+  </div>
+
+  <div style="padding:15px;margin:15px 0;background:#202b46;border-radius:12px">
+    <h3>2. تحويل النص إلى صوت</h3>
+    <textarea id="ox-speech-text" rows="4" style="width:100%" placeholder="اكتب النص هنا"></textarea>
+    <button type="button" id="ox-speak">استمع للنص</button>
+    <button type="button" id="ox-stop">إيقاف الصوت</button>
+  </div>
+
+  <div style="padding:15px;margin:15px 0;background:#202b46;border-radius:12px">
+    <h3>3. معلومات الفيديو وصورة مصغرة</h3>
+    <input type="file" id="ox-video-file" accept="video/*">
+    <video id="ox-video" controls style="max-width:100%;display:none"></video>
+    <p id="ox-video-info"></p>
+    <button type="button" id="ox-snapshot" disabled>استخراج صورة من الفيديو</button>
+    <a id="ox-image-download" hidden download="orvex-thumbnail.png" style="color:#65e5ff">تنزيل الصورة</a>
+    <canvas id="ox-canvas" hidden></canvas>
+  </div>
+
+  <div style="padding:15px;margin:15px 0;background:#202b46;border-radius:12px">
+    <h3>4. إنشاء مستند PDF</h3>
+    <textarea id="ox-pdf-text" rows="5" style="width:100%" placeholder="اكتب محتوى المستند"></textarea>
+    <button type="button" id="ox-pdf">إنشاء PDF عبر الطباعة</button>
+  </div>
+  <p id="ox-status" aria-live="polite"></p>
+</section>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+let videoURL=null;
+
+$('ox-file').onchange=async()=>{
+ const f=$('ox-file').files[0];
+ if(!f)return;
+ if(f.size>5*1024*1024){$('ox-file-result').textContent='الملف أكبر من 5 ميجابايت';return;}
+ $('ox-file-result').textContent=await f.text();
+};
+$('ox-json').onclick=()=>{
+ try{$('ox-file-result').textContent=JSON.stringify(JSON.parse($('ox-file-result').textContent),null,2);}
+ catch(e){$('ox-status').textContent='ملف JSON غير صالح';}
+};
+$('ox-download').onclick=()=>{
+ const b=new Blob([$ ('ox-file-result').textContent],{type:'text/plain;charset=utf-8'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='orvex.txt';a.click();
+ URL.revokeObjectURL(a.href);
+};
+$('ox-speak').onclick=()=>{
+ if(!window.speechSynthesis){$('ox-status').textContent='القراءة الصوتية غير مدعومة';return;}
+ speechSynthesis.cancel();
+ speechSynthesis.speak(new SpeechSynthesisUtterance($('ox-speech-text').value));
+};
+$('ox-stop').onclick=()=>{if(window.speechSynthesis)speechSynthesis.cancel();};
+
+$('ox-video-file').onchange=()=>{
+ const f=$('ox-video-file').files[0];if(!f)return;
+ if(videoURL)URL.revokeObjectURL(videoURL);
+ videoURL=URL.createObjectURL(f);
+ const v=$('ox-video');v.src=videoURL;v.style.display='block';
+ v.onloadedmetadata=()=>{
+ $('ox-video-info').textContent='المدة: '+v.duration.toFixed(1)+' ثانية — الأبعاد: '+v.videoWidth+' × '+v.videoHeight;
+ $('ox-snapshot').disabled=false;
+ };
+};
+$('ox-snapshot').onclick=()=>{
+ const v=$('ox-video'),c=$('ox-canvas');
+ if(!v.videoWidth)return;
+ c.width=v.videoWidth;c.height=v.videoHeight;
+ c.getContext('2d').drawImage(v,0,0);
+ c.toBlob(b=>{
+ if(!b)return;
+ const a=$('ox-image-download');
+ a.href=URL.createObjectURL(b);a.hidden=false;
+ });
+};
+$('ox-pdf').onclick=()=>{
+ const w=window.open('','_blank');
+ if(!w){$('ox-status').textContent='اسمح بالنوافذ المنبثقة للموقع';return;}
+ const safe=$('ox-pdf-text').value.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+ w.document.write('<html dir="rtl"><meta charset="utf-8"><style>body{font:18px/2 Arial;white-space:pre-wrap;padding:30px}</style><body>'+safe+'</body></html>');
+ w.document.close();w.focus();w.print();
+};
+})();
+</script>
+
 </body>
 </html>
