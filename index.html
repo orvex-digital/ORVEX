@@ -1529,5 +1529,91 @@ $('ox-pdf').onclick=()=>{
 })();
 </script>
 
+<style>
+/* ORVEX - Mobile First Layout */
+#orvex-modal .orvex-window{
+  width:calc(100% - 12px);
+  max-width:1400px;
+  box-sizing:border-box;
+}
+
+/* بطاقات مركز الأدوات: عمودان على كل الشاشات */
+#orvex-modal #orvex-extra{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:12px!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:12px!important;
+  box-sizing:border-box;
+}
+
+#orvex-modal #orvex-extra > h2,
+#orvex-modal #orvex-extra > #ox-status{
+  grid-column:1/-1!important;
+}
+
+#orvex-modal #orvex-extra > div{
+  min-width:0!important;
+  width:100%!important;
+  margin:0!important;
+  padding:12px!important;
+  box-sizing:border-box!important;
+  overflow-wrap:anywhere;
+}
+
+#orvex-modal #orvex-extra input,
+#orvex-modal #orvex-extra textarea,
+#orvex-modal #orvex-extra select{
+  max-width:100%;
+  box-sizing:border-box;
+}
+
+#orvex-modal #orvex-extra button{
+  max-width:100%;
+  white-space:normal;
+  padding:10px 8px;
+}
+
+/* الكمبيوتر: مساحة أكبر وبطاقات أوسع */
+@media(min-width:768px){
+  #orvex-modal .orvex-window{
+    padding:30px;
+  }
+  #orvex-modal #orvex-extra{
+    gap:22px!important;
+    padding:24px!important;
+  }
+  #orvex-modal #orvex-extra > div{
+    padding:24px!important;
+  }
+  #orvex-modal #orvex-extra > div h3{
+    font-size:20px;
+  }
+}
+
+/* الموبايل: عمودان مع الحفاظ على سهولة الاستخدام */
+@media(max-width:480px){
+  #orvex-modal .orvex-window{
+    padding:9px;
+  }
+  #orvex-modal #orvex-extra{
+    gap:9px!important;
+    padding:8px!important;
+  }
+  #orvex-modal #orvex-extra > div{
+    padding:10px!important;
+  }
+  #orvex-modal #orvex-extra > div h3{
+    font-size:14px;
+    line-height:1.6;
+  }
+  #orvex-modal #orvex-extra button{
+    font-size:12px;
+  }
+}
+</style>
+
 </body>
 </html>
