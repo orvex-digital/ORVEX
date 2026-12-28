@@ -1590,6 +1590,80 @@ $('ox-pdf').onclick=()=>{
 }
 </style>
 
+<script type="module">
+const speakBtn = document.getElementById('ox-speak');
+const stopBtn = document.getElementById('ox-stop');
+const textBox = document.getElementById('ox-speech-text');
+const statusBox = document.getElementById('ox-status');
 
+let engine = null;
+let audioUrl = null;
+
+const preview = document.createElement('audio');
+preview.controls = true;
+preview.hidden = true;
+preview.style.cssText = 'display:block;width:100%;margin-top:12px';
+
+const download = document.createElement('a');
+download.hidden = true;
+download.textContent = '⬇ تحميل الصوت WAV';
+download.download = 'ORVEX-audio.wav';
+download.style.cssText =
+  'display:block;margin-top:12px;padding:12px;background:#16a34a;color:white;text-align:center;border-radius:10px;text-decoration:none';
+
+speakBtn.insertAdjacentElement('afterend', preview);
+preview.insertAdjacentElement('afterend', download);
+
+speakBtn.onclick = async () => {
+  const text = textBox.value.trim();
+
+  if (!text) {
+    statusBox.textContent = 'اكتب النص الأول';
+    return;
+  }
+
+  speakBtn.disabled = true;
+  statusBox.textContent = 'جاري تجهيز محرك الصوت...';
+
+  try {
+    if (!engine) {
+      const { NabraTTS } = await import(
+        'https://cdn.jsdelivr.net/npm/nabra-tts@0/+esm'
+      );
+
+      engine = await NabraTTS.load({ dtype: 'fp16' });
+    }
+
+    statusBox.textContent = 'جاري تحويل النص إلى صوت...';
+
+    const result = await engine.generate(text);
+    const wavBlob = engine.toWav(result.audio);
+
+    if (audioUrl) URL.revokeObjectURL(audioUrl);
+
+    audioUrl = URL.createObjectURL(wavBlob);
+
+    preview.src = audioUrl;
+    preview.hidden = false;
+
+    download.href = audioUrl;
+    download.hidden = false;
+
+    statusBox.textContent = 'تم إنشاء الصوت! تقدر تسمعه أو تحمّله.';
+
+  } catch (error) {
+    console.error(error);
+    statusBox.textContent =
+      'حصلت مشكلة في إنشاء الصوت. تأكد من الإنترنت وحاول مرة أخرى.';
+  } finally {
+    speakBtn.disabled = false;
+  }
+};
+
+stopBtn.onclick = () => {
+  preview.pause();
+  preview.currentTime = 0;
+};
+</script>
 </body>
 </html>
