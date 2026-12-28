@@ -1008,7 +1008,100 @@ $('orvex-status').textContent='تمت المعالجة. الحجم الناتج:
 };
 })();
   </script>
-  
+  <style>
+#orvex-extra{
+  max-width:1100px!important;
+  margin:45px auto!important;
+  padding:28px!important;
+  background:linear-gradient(145deg,#101629,#171e38)!important;
+  border:1px solid rgba(145,123,255,.25);
+  border-radius:24px!important;
+  box-shadow:0 15px 45px rgba(0,0,0,.25);
+}
+#orvex-extra h2{
+  text-align:center;
+  font-size:27px;
+  margin-bottom:28px;
+  color:#fff;
+}
+#orvex-extra > div{
+  box-sizing:border-box;
+  min-width:0;
+  margin:0!important;
+  padding:22px!important;
+  background:linear-gradient(145deg,#202b46,#182139)!important;
+  border:1px solid rgba(145,123,255,.2);
+  border-radius:18px!important;
+}
+#orvex-extra > div h3{
+  color:#c8baff;
+  font-size:17px;
+  margin:0 0 17px;
+}
+#orvex-extra > div input,
+#orvex-extra > div textarea{
+  box-sizing:border-box;
+  width:100%;
+  margin:8px 0;
+  padding:13px;
+  color:#fff!important;
+  background:#101629!important;
+  border:1px solid #394563!important;
+  border-radius:11px;
+  outline:none;
+}
+#orvex-extra > div textarea::placeholder{
+  color:#8994ad;
+}
+#orvex-extra button{
+  margin:7px 4px 0 0;
+  padding:11px 17px;
+  border:0;
+  border-radius:10px;
+  background:linear-gradient(120deg,#9b83ff,#65d9ed);
+  color:#101629;
+  font-weight:800;
+  cursor:pointer;
+}
+#orvex-extra button:disabled{
+  opacity:.45;
+}
+#orvex-extra pre{
+  color:#dce5ff;
+  background:#101629;
+  padding:12px;
+  border-radius:10px;
+}
+#orvex-extra video{
+  border-radius:12px;
+  margin-top:12px;
+}
+#orvex-extra p{
+  color:#c4cce0;
+}
+#orvex-extra #ox-status{
+  text-align:center;
+  color:#65d9ed;
+  margin-top:20px;
+}
+@media(min-width:650px){
+  #orvex-extra{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:18px;
+  }
+  #orvex-extra h2,
+  #orvex-extra #ox-status{
+    grid-column:1/-1;
+  }
+}
+@media(max-width:649px){
+  #orvex-extra{
+    margin:25px 12px!important;
+    padding:15px!important;
+  }
+}
+  </style>
 <section id="orvex-extra" dir="rtl" style="max-width:900px;margin:30px auto;padding:20px;background:#111a30;color:white;border-radius:16px">
   <h2>مركز أدوات ORVEX</h2>
 
