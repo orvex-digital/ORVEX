@@ -1639,7 +1639,7 @@ $('ox-pdf').onclick=()=>{
     try {
       if (!engine) {
         const lib = await import(
-          https://esm.sh/nabra-tts@0
+                    'https://esm.sh/nabra-tts@0'
         );
         status.textContent = 'تم تحميل المكتبة، جاري تجهيز الصوت...';
         engine = await lib.NabraTTS.load({ dtype: 'fp16' });
