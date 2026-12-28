@@ -1590,80 +1590,90 @@ $('ox-pdf').onclick=()=>{
 }
 </style>
 
-<script type="module">
-const speakBtn = document.getElementById('ox-speak');
-const stopBtn = document.getElementById('ox-stop');
-const textBox = document.getElementById('ox-speech-text');
-const statusBox = document.getElementById('ox-status');
 
-let engine = null;
-let audioUrl = null;
+<script>
+(() => {
+  const card = document.getElementById('ox-speech-text')?.parentElement;
+  if (!card || card.dataset.audioReady) return;
+  card.dataset.audioReady = '1';
 
-const preview = document.createElement('audio');
-preview.controls = true;
-preview.hidden = true;
-preview.style.cssText = 'display:block;width:100%;margin-top:12px';
+  const speak = document.getElementById('ox-speak');
+  const stop = document.getElementById('ox-stop');
+  const input = document.getElementById('ox-speech-text');
 
-const download = document.createElement('a');
-download.hidden = true;
-download.textContent = '⬇ تحميل الصوت WAV';
-download.download = 'ORVEX-audio.wav';
-download.style.cssText =
-  'display:block;margin-top:12px;padding:12px;background:#16a34a;color:white;text-align:center;border-radius:10px;text-decoration:none';
+  const status = document.createElement('p');
+  status.textContent = 'جاهز لتحويل النص إلى صوت';
+  card.appendChild(status);
 
-speakBtn.insertAdjacentElement('afterend', preview);
-preview.insertAdjacentElement('afterend', download);
+  const player = document.createElement('audio');
+  player.controls = true;
+  player.hidden = true;
+  player.style.cssText = 'width:100%;margin-top:12px';
+  card.appendChild(player);
 
-speakBtn.onclick = async () => {
-  const text = textBox.value.trim();
+  const link = document.createElement('a');
+  link.hidden = true;
+  link.download = 'ORVEX-audio.wav';
+  link.textContent = '⬇ تحميل الصوت WAV';
+  link.style.cssText =
+    'display:block;padding:12px;margin-top:12px;background:#16a34a;color:white;text-align:center;border-radius:10px;text-decoration:none';
+  card.appendChild(link);
 
-  if (!text) {
-    statusBox.textContent = 'اكتب النص الأول';
-    return;
-  }
+  let engine = null;
+  let audioUrl = null;
+  let busy = false;
 
-  speakBtn.disabled = true;
-  statusBox.textContent = 'جاري تجهيز محرك الصوت...';
+  speak.addEventListener('click', async () => {
+    if (busy) return;
 
-  try {
-    if (!engine) {
-      const { NabraTTS } = await import(
-        'https://cdn.jsdelivr.net/npm/nabra-tts@0/+esm'
-      );
-
-      engine = await NabraTTS.load({ dtype: 'fp16' });
+    const text = input.value.trim();
+    if (!text) {
+      status.textContent = 'اكتب النص أولاً';
+      return;
     }
 
-    statusBox.textContent = 'جاري تحويل النص إلى صوت...';
+    busy = true;
+    speak.disabled = true;
+    status.textContent = 'بدأ تحميل محرك الصوت...';
 
-    const result = await engine.generate(text);
-    const wavBlob = engine.toWav(result.audio);
+    try {
+      if (!engine) {
+        const lib = await import(
+          'https://cdn.jsdelivr.net/npm/nabra-tts@0/+esm'
+        );
+        status.textContent = 'تم تحميل المكتبة، جاري تجهيز الصوت...';
+        engine = await lib.NabraTTS.load({ dtype: 'fp16' });
+      }
 
-    if (audioUrl) URL.revokeObjectURL(audioUrl);
+      status.textContent = 'جاري إنشاء الصوت...';
+      const result = await engine.generate(text);
+      const blob = engine.toWav(result.audio);
 
-    audioUrl = URL.createObjectURL(wavBlob);
+      if (audioUrl) URL.revokeObjectURL(audioUrl);
+      audioUrl = URL.createObjectURL(blob);
 
-    preview.src = audioUrl;
-    preview.hidden = false;
+      player.src = audioUrl;
+      player.hidden = false;
+      link.href = audioUrl;
+      link.hidden = false;
 
-    download.href = audioUrl;
-    download.hidden = false;
+      status.textContent = 'تم إنشاء الصوت. استمع أو حمّل الملف.';
+    } catch (err) {
+      console.error(err);
+      status.textContent =
+        'فشل التحويل: ' + (err.message || 'خطأ غير معروف');
+    } finally {
+      busy = false;
+      speak.disabled = false;
+    }
+  });
 
-    statusBox.textContent = 'تم إنشاء الصوت! تقدر تسمعه أو تحمّله.';
-
-  } catch (error) {
-    console.error(error);
-    statusBox.textContent =
-      'حصلت مشكلة في إنشاء الصوت. تأكد من الإنترنت وحاول مرة أخرى.';
-  } finally {
-    speakBtn.disabled = false;
-  }
-};
-
-stopBtn.onclick = () => {
-  preview.pause();
-  preview.currentTime = 0;
-};
+  stop.addEventListener('click', () => {
+    player.pause();
+    player.currentTime = 0;
+  });
+})();
 </script>
+
 </body>
 </html>
