@@ -1235,5 +1235,181 @@ $('ox-pdf').onclick=()=>{
 })();
 </script>
 
+<style>
+#orvex-modal{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:99999;
+  background:rgba(3,7,20,.88);
+  backdrop-filter:blur(10px);
+  padding:14px;
+  overflow-y:auto;
+}
+#orvex-modal.open{display:block}
+#orvex-modal .orvex-window{
+  max-width:1050px;
+  min-height:300px;
+  margin:25px auto;
+  padding:20px;
+  border:1px solid #394563;
+  border-radius:22px;
+  background:#101629;
+  color:white;
+  box-shadow:0 20px 70px #0009;
+}
+#orvex-modal .orvex-modal-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:22px;
+}
+#orvex-modal .orvex-modal-head h2{
+  margin:0;
+  color:white;
+}
+#orvex-modal button{
+  cursor:pointer;
+}
+#orvex-modal .orvex-close{
+  border:1px solid #52627c;
+  background:#202b46;
+  color:white;
+  border-radius:10px;
+  padding:10px 15px;
+}
+#orvex-modal .orvex-tabs{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+  margin-bottom:22px;
+}
+#orvex-modal .orvex-tab{
+  padding:14px 8px;
+  border:1px solid #394563;
+  border-radius:12px;
+  color:#dce5ff;
+  background:#202b46;
+  font-weight:bold;
+}
+#orvex-modal .orvex-tab.active{
+  color:#101629;
+  background:linear-gradient(120deg,#9b83ff,#65d9ed);
+  border-color:transparent;
+}
+#orvex-modal .orvex-pane{display:none}
+#orvex-modal .orvex-pane.active{display:block}
+#orvex-modal .orvex-pane>h3{
+  color:#c8baff;
+  margin:10px 0 20px;
+}
+@media(max-width:550px){
+  #orvex-modal{padding:7px}
+  #orvex-modal .orvex-window{
+    margin:8px auto;
+    padding:13px;
+  }
+  #orvex-modal .orvex-tab{
+    font-size:12px;
+    padding:12px 4px;
+  }
+}
+</style>
+
+<div id="orvex-modal" dir="rtl">
+  <div class="orvex-window">
+    <div class="orvex-modal-head">
+      <h2>مركز أدوات ORVEX</h2>
+      <button type="button" class="orvex-close" id="orvex-modal-close">✕ إغلاق</button>
+    </div>
+
+    <div class="orvex-tabs">
+      <button class="orvex-tab active" data-pane="text">أدوات النصوص</button>
+      <button class="orvex-tab" data-pane="images">أدوات الصور</button>
+      <button class="orvex-tab" data-pane="extra">مركز الأدوات</button>
+    </div>
+
+    <div class="orvex-pane active" id="orvex-pane-text">
+      <h3>أدوات النصوص</h3>
+    </div>
+    <div class="orvex-pane" id="orvex-pane-images">
+      <h3>أدوات الصور</h3>
+    </div>
+    <div class="orvex-pane" id="orvex-pane-extra">
+      <h3>أدوات إضافية</h3>
+    </div>
+  </div>
+</div>
+
+<script>
+(()=>{
+ const modal=document.getElementById('orvex-modal');
+ if(!modal)return;
+
+ const panes={
+  text:document.getElementById('orvex-pane-text'),
+  images:document.getElementById('orvex-pane-images'),
+  extra:document.getElementById('orvex-pane-extra')
+ };
+
+ const sections=[
+  ['text-tools','text'],
+  ['image-tools','images'],
+  ['orvex-extra','extra']
+ ];
+
+ sections.forEach(([id,pane])=>{
+  const el=document.getElementById(id);
+  if(el)panes[pane].appendChild(el);
+ });
+
+ function showPane(name){
+  Object.keys(panes).forEach(key=>{
+   panes[key].classList.toggle('active',key===name);
+  });
+  modal.querySelectorAll('.orvex-tab').forEach(btn=>{
+   btn.classList.toggle('active',btn.dataset.pane===name);
+  });
+ }
+
+ function openModal(name){
+  showPane(name);
+  modal.classList.add('open');
+  document.body.style.overflow='hidden';
+ }
+
+ function closeModal(){
+  modal.classList.remove('open');
+  document.body.style.overflow='';
+ }
+
+ modal.querySelectorAll('.orvex-tab').forEach(btn=>{
+  btn.addEventListener('click',()=>showPane(btn.dataset.pane));
+ });
+
+ document.getElementById('orvex-modal-close').onclick=closeModal;
+
+ modal.addEventListener('click',e=>{
+  if(e.target===modal)closeModal();
+ });
+
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')closeModal();
+ });
+
+ document.addEventListener('click',e=>{
+  const link=e.target.closest('a[href="#text-tools"],a[href="#image-tools"],a[href="#orvex-extra"]');
+  if(!link)return;
+  e.preventDefault();
+
+  const target=link.getAttribute('href');
+  if(target==='#text-tools')openModal('text');
+  if(target==='#image-tools')openModal('images');
+  if(target==='#orvex-extra')openModal('extra');
+ });
+})();
+</script>
+
 </body>
 </html>
