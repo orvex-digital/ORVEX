@@ -1736,42 +1736,7 @@ $('ox-pdf').onclick=()=>{
 
   $("ox-pv-files").addEventListener("change", async event => {
     images = [];
-    $("ox-pv-create").disabled = true;
-    $("ox-pv-count").textContent = "جاري تجهيز الصور...";
-    $("ox-pv-status").textContent = "";
 
-    const files = Array.from(event.target.files || [])
-      .filter(file => file.type.startsWith("image/") && file.size <= 15 * 1024 * 1024);
-
-    try {
-      for (const file of files) {
-        const url = URL.createObjectURL(file);
-        const img = new Image();
-        img.src = url;
-        await img.decode();
-        images.push({ img, url });
-      }
-    } catch (error) {
-      $("ox-pv-status").textContent = "تعذر قراءة إحدى الصور. جرّب اختيار الصور مرة أخرى.";
-    }
-
-    $("ox-pv-count").textContent = images.length
-      ? "عدد الصور الجاهزة: " + images.length
-      : "لم يتم اختيار صور صالحة. اختر صورًا بحجم أقل من 15 ميجابايت للصورة.";
-
-    $("ox-pv-create").disabled = images.length === 0;
-  });
-
-  $("ox-pv-create").addEventListener("click", async () => {
-    if (busy || !images.length) return;
-
-    const canvas = document.createElement("canvas");
-    const [width, height] = $("ox-pv-size").value.split(",").map(Number);
-    const duration = Number($("ox-pv-duration").value);
-    const totalTime = duration * images.length * 1000;
-
-    canvas.width = width;
-    canvas.height = height;
 <script>
 (() => {
   const host = document.getElementById("orvex-extra");
