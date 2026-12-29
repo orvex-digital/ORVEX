@@ -1772,111 +1772,168 @@ $('ox-pdf').onclick=()=>{
 
     canvas.width = width;
     canvas.height = height;
+<script>
+(() => {
+  const host = document.getElementById("orvex-extra");
+  if (!host || document.getElementById("ox-photo-video-card")) return;
 
-    if (!canvas.captureStream || !window.MediaRecorder) {
-      $("ox-pv-status").textContent = "المتصفح لا يدعم إنشاء الفيديو. جرّب Chrome محدثًا.";
+  const card = document.createElement("div");
+  card.id = "ox-photo-video-card";
+  card.style.cssText = "padding:16px;background:#202b46;border:1px solid #394563;border-radius:14px;color:white;";
+
+  card.innerHTML = `
+    <h3>5. صانع فيديوهات يوتيوب من الصور</h3>
+    <p>اختر الصور وأنشئ فيديو قابلًا للتحميل.</p>
+    <input id="ox-pv-files" type="file" accept="image/*" multiple>
+    <p>مدة كل صورة:</p>
+    <select id="ox-pv-duration">
+      <option value="2">ثانيتان</option>
+      <option value="3" selected>3 ثوانٍ</option>
+      <option value="5">5 ثوانٍ</option>
+    </select>
+    <p>مقاس الفيديو:</p>
+    <select id="ox-pv-size">
+      <option value="1280,720">يوتيوب أفقي</option>
+      <option value="720,1280">Shorts عمودي</option>
+      <option value="1080,1080">مربع</option>
+    </select>
+    <p id="ox-pv-count">لم تختر صورًا بعد.</p>
+    <button id="ox-pv-create" type="button" disabled>إنشاء الفيديو</button>
+    <p id="ox-pv-status"></p>
+    <video id="ox-pv-preview" controls playsinline style="display:none;width:100%"></video>
+    <a id="ox-pv-download" hidden download="ORVEX-video.webm">تحميل الفيديو</a>
+  `;
+  host.appendChild(card);
+
+  const $ = id => document.getElementById(id);
+  let images = [];
+  let outputUrl = null;
+  let busy = false;
+
+  $("ox-pv-files").onchange = async e => {
+    images.forEach(x => URL.revokeObjectURL(x.url));
+    images = [];
+    $("ox-pv-create").disabled = true;
+
+    for (const file of [...e.target.files]) {
+      if (!file.type.startsWith("image/") || file.size > 15*1024*1024) continue;
+      try {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        images.push({img,url});
+      } catch (err) {}
+    }
+
+    $("ox-pv-count").textContent = "الصور الجاهزة: " + images.length;
+    $("ox-pv-create").disabled = !images.length;
+    $("ox-pv-status").textContent = "";
+  };
+
+  $("ox-pv-create").onclick = async () => {
+    if (busy || !images.length) return;
+
+    if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
+      $("ox-pv-status").textContent = "المتصفح لا يدعم إنشاء الفيديو. حدّث Chrome.";
       return;
     }
 
+    const [width,height] = $("ox-pv-size").value.split(",").map(Number);
+    const duration = Number($("ox-pv-duration").value)*1000;
+    const total = duration*images.length;
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
     const ctx = canvas.getContext("2d");
     const stream = canvas.captureStream(30);
-    const mime = [
-      "video/webm;codecs=vp9",
-      "video/webm;codecs=vp8",
-      "video/webm"
-    ].find(type => MediaRecorder.isTypeSupported(type));
+    const mime = ["video/webm;codecs=vp8","video/webm"].find(t=>MediaRecorder.isTypeSupported(t));
 
     if (!mime) {
-      stream.getTracks().forEach(track => track.stop());
-      $("ox-pv-status").textContent = "صيغة الفيديو غير مدعومة في هذا المتصفح.";
+      stream.getTracks().forEach(t=>t.stop());
+      $("ox-pv-status").textContent = "صيغة الفيديو غير مدعومة.";
       return;
     }
 
     busy = true;
     $("ox-pv-create").disabled = true;
-    $("ox-pv-status").textContent = "جاري إنشاء الفيديو... لا تغلق الصفحة.";
+    $("ox-pv-status").textContent = "جاري إنشاء الفيديو: 0%";
 
-    const recorder = new MediaRecorder(stream, { mimeType: mime });
+    const recorder = new MediaRecorder(stream,{mimeType:mime});
     const chunks = [];
+    recorder.ondataavailable = e => { if(e.data.size) chunks.push(e.data); };
 
-    recorder.ondataavailable = event => {
-      if (event.data && event.data.size) chunks.push(event.data);
-    };
-
-    const stopped = new Promise((resolve, reject) => {
+    const stopped = new Promise((resolve,reject)=>{
       recorder.onstop = resolve;
-      recorder.onerror = () => reject(new Error("فشل التسجيل"));
+      recorder.onerror = reject;
     });
 
-    function drawImageCover(img, alpha = 1) {
-      const scale = Math.max(width / img.width, height / img.height);
-      const w = img.width * scale;
-      const h = img.height * scale;
-      ctx.globalAlpha = alpha;
-      ctx.drawImage(img, (width - w) / 2, (height - h) / 2, w, h);
-      ctx.globalAlpha = 1;
+    function draw(img) {
+      const scale = Math.max(width/img.width,height/img.height);
+      const w = img.width*scale;
+      const h = img.height*scale;
+      ctx.drawImage(img,(width-w)/2,(height-h)/2,w,h);
     }
 
     try {
-      recorder.start();
+      recorder.start(500);
+      const start = Date.now();
 
-      const start = performance.now();
+      await new Promise((resolve,reject)=>{
+        const timer = setInterval(()=>{
+          try {
+            const elapsed = Date.now()-start;
+            const index = Math.min(images.length-1,Math.floor(elapsed/duration));
+            const local = elapsed-index*duration;
 
-      await new Promise(resolve => {
-        function frame(now) {
-          const elapsed = now - start;
-          const index = Math.min(
-            images.length - 1,
-            Math.floor(elapsed / (duration * 1000))
-          );
+            ctx.fillStyle="#000";
+            ctx.fillRect(0,0,width,height);
 
-          const local = elapsed - index * duration * 1000;
-          const fadeTime = 500;
+            if(index>0 && local<500) {
+              draw(images[index-1].img);
+              ctx.globalAlpha=local/500;
+              draw(images[index].img);
+              ctx.globalAlpha=1;
+            } else {
+              draw(images[index].img);
+            }
 
-          ctx.fillStyle = "#000";
-          ctx.fillRect(0, 0, width, height);
+            $("ox-pv-status").textContent = "جاري إنشاء الفيديو: "+Math.min(100,Math.floor(elapsed/total*100))+"%";
 
-          if (index > 0 && local < fadeTime) {
-            drawImageCover(images[index - 1].img, 1);
-            drawImageCover(images[index].img, local / fadeTime);
-          } else {
-            drawImageCover(images[index].img, 1);
+            if(elapsed>=total) {
+              clearInterval(timer);
+              resolve();
+            }
+          } catch(error) {
+            clearInterval(timer);
+            reject(error);
           }
-
-          if (elapsed >= totalTime) {
-            recorder.stop();
-            resolve();
-            return;
-          }
-
-          requestAnimationFrame(frame);
-        }
-
-        requestAnimationFrame(frame);
+        },33);
       });
 
+      recorder.stop();
       await stopped;
 
-      const blob = new Blob(chunks, { type: "video/webm" });
+      const blob = new Blob(chunks,{type:"video/webm"});
+      if(!blob.size) throw new Error("empty");
 
-      if (outputUrl) URL.revokeObjectURL(outputUrl);
+      if(outputUrl) URL.revokeObjectURL(outputUrl);
       outputUrl = URL.createObjectURL(blob);
-
-      $("ox-pv-preview").src = outputUrl;
-      $("ox-pv-preview").style.display = "block";
-      $("ox-pv-download").href = outputUrl;
-      $("ox-pv-download").hidden = false;
-
-      $("ox-pv-status").textContent = "تم إنشاء الفيديو. يمكنك معاينته وتحميله الآن.";
-    } catch (error) {
-      $("ox-pv-status").textContent = "حدث خطأ أثناء إنشاء الفيديو. جرّب صورًا أخرى أو متصفحًا محدثًا.";
+      $("ox-pv-preview").src=outputUrl;
+      $("ox-pv-preview").style.display="block";
+      $("ox-pv-download").href=outputUrl;
+      $("ox-pv-download").hidden=false;
+      $("ox-pv-status").textContent="تم إنشاء الفيديو بنجاح.";
+    } catch(error) {
+      $("ox-pv-status").textContent="فشل إنشاء الفيديو. جرّب صورًا أقل حجمًا.";
     } finally {
-      stream.getTracks().forEach(track => track.stop());
-      busy = false;
-      $("ox-pv-create").disabled = images.length === 0;
+      stream.getTracks().forEach(t=>t.stop());
+      busy=false;
+      $("ox-pv-create").disabled=!images.length;
     }
-  });
+  };
 })();
 </script>
+    
 </body>
 </html>
