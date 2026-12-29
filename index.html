@@ -1674,68 +1674,6 @@ $('ox-pdf').onclick=()=>{
   });
 })();
 </script>
-<script>
-(() => {
-  const host = document.getElementById("orvex-extra");
-  if (!host || document.getElementById("ox-photo-video-card")) return;
-
-  const card = document.createElement("div");
-  card.id = "ox-photo-video-card";
-  card.style.cssText = "padding:16px;background:#202b46;border:1px solid #394563;border-radius:14px;color:#fff;min-width:0;";
-
-  card.innerHTML = `
-    <h3 style="margin:0 0 10px">5. صانع فيديوهات يوتيوب من الصور</h3>
-    <p style="line-height:1.7">اختار صورك وحوّلها إلى فيديو متتابع مع انتقالات بسيطة، ثم حمّله على جهازك.</p>
-
-    <label style="display:block;margin:12px 0">اختيار الصور:
-      <input id="ox-pv-files" type="file" accept="image/*" multiple style="display:block;width:100%;margin-top:8px">
-    </label>
-
-    <label style="display:block;margin:12px 0">مدة كل صورة:
-      <select id="ox-pv-duration" style="display:block;width:100%;padding:10px;margin-top:6px">
-        <option value="2">ثانيتان</option>
-        <option value="3" selected>3 ثوانٍ</option>
-        <option value="5">5 ثوانٍ</option>
-        <option value="8">8 ثوانٍ</option>
-      </select>
-    </label>
-
-    <label style="display:block;margin:12px 0">مقاس الفيديو:
-      <select id="ox-pv-size" style="display:block;width:100%;padding:10px;margin-top:6px">
-        <option value="1280,720">يوتيوب أفقي 16:9</option>
-        <option value="720,1280">Shorts عمودي 9:16</option>
-        <option value="1080,1080">مربع 1:1</option>
-      </select>
-    </label>
-
-    <p id="ox-pv-count">لم يتم اختيار صور بعد.</p>
-
-    <button id="ox-pv-create" type="button" disabled
-      style="width:100%;padding:13px;border:0;border-radius:9px;background:#477bff;color:white;font-weight:bold;font-size:16px">
-      إنشاء الفيديو
-    </button>
-
-    <p id="ox-pv-status" style="line-height:1.7"></p>
-    <video id="ox-pv-preview" controls playsinline style="display:none;width:100%;margin-top:12px;border-radius:10px"></video>
-    <a id="ox-pv-download" hidden download="ORVEX-video.webm"
-      style="display:block;text-align:center;margin-top:12px;padding:12px;background:#16865b;color:white;border-radius:9px;text-decoration:none">
-      تحميل الفيديو
-    </a>
-
-    <small style="display:block;margin-top:12px;line-height:1.7;color:#c6cee0">
-      ملاحظة: هذه الأداة تصنع فيديو من الصور بانتقالات، وليست تحريك صور بالذكاء الاصطناعي. صيغة التصدير WebM.
-    </small>
-  `;
-
-  host.appendChild(card);
-
-  const $ = id => document.getElementById(id);
-  let images = [];
-  let outputUrl = null;
-  let busy = false;
-
-  $("ox-pv-files").addEventListener("change", async event => {
-    images = [];
 
 <script>
 (() => {
