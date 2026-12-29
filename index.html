@@ -1674,6 +1674,209 @@ $('ox-pdf').onclick=()=>{
   });
 })();
 </script>
+<script>
+(() => {
+  const host = document.getElementById("orvex-extra");
+  if (!host || document.getElementById("ox-photo-video-card")) return;
 
+  const card = document.createElement("div");
+  card.id = "ox-photo-video-card";
+  card.style.cssText = "padding:16px;background:#202b46;border:1px solid #394563;border-radius:14px;color:#fff;min-width:0;";
+
+  card.innerHTML = `
+    <h3 style="margin:0 0 10px">5. صانع فيديوهات يوتيوب من الصور</h3>
+    <p style="line-height:1.7">اختار صورك وحوّلها إلى فيديو متتابع مع انتقالات بسيطة، ثم حمّله على جهازك.</p>
+
+    <label style="display:block;margin:12px 0">اختيار الصور:
+      <input id="ox-pv-files" type="file" accept="image/*" multiple style="display:block;width:100%;margin-top:8px">
+    </label>
+
+    <label style="display:block;margin:12px 0">مدة كل صورة:
+      <select id="ox-pv-duration" style="display:block;width:100%;padding:10px;margin-top:6px">
+        <option value="2">ثانيتان</option>
+        <option value="3" selected>3 ثوانٍ</option>
+        <option value="5">5 ثوانٍ</option>
+        <option value="8">8 ثوانٍ</option>
+      </select>
+    </label>
+
+    <label style="display:block;margin:12px 0">مقاس الفيديو:
+      <select id="ox-pv-size" style="display:block;width:100%;padding:10px;margin-top:6px">
+        <option value="1280,720">يوتيوب أفقي 16:9</option>
+        <option value="720,1280">Shorts عمودي 9:16</option>
+        <option value="1080,1080">مربع 1:1</option>
+      </select>
+    </label>
+
+    <p id="ox-pv-count">لم يتم اختيار صور بعد.</p>
+
+    <button id="ox-pv-create" type="button" disabled
+      style="width:100%;padding:13px;border:0;border-radius:9px;background:#477bff;color:white;font-weight:bold;font-size:16px">
+      إنشاء الفيديو
+    </button>
+
+    <p id="ox-pv-status" style="line-height:1.7"></p>
+    <video id="ox-pv-preview" controls playsinline style="display:none;width:100%;margin-top:12px;border-radius:10px"></video>
+    <a id="ox-pv-download" hidden download="ORVEX-video.webm"
+      style="display:block;text-align:center;margin-top:12px;padding:12px;background:#16865b;color:white;border-radius:9px;text-decoration:none">
+      تحميل الفيديو
+    </a>
+
+    <small style="display:block;margin-top:12px;line-height:1.7;color:#c6cee0">
+      ملاحظة: هذه الأداة تصنع فيديو من الصور بانتقالات، وليست تحريك صور بالذكاء الاصطناعي. صيغة التصدير WebM.
+    </small>
+  `;
+
+  host.appendChild(card);
+
+  const $ = id => document.getElementById(id);
+  let images = [];
+  let outputUrl = null;
+  let busy = false;
+
+  $("ox-pv-files").addEventListener("change", async event => {
+    images = [];
+    $("ox-pv-create").disabled = true;
+    $("ox-pv-count").textContent = "جاري تجهيز الصور...";
+    $("ox-pv-status").textContent = "";
+
+    const files = Array.from(event.target.files || [])
+      .filter(file => file.type.startsWith("image/") && file.size <= 15 * 1024 * 1024);
+
+    try {
+      for (const file of files) {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        images.push({ img, url });
+      }
+    } catch (error) {
+      $("ox-pv-status").textContent = "تعذر قراءة إحدى الصور. جرّب اختيار الصور مرة أخرى.";
+    }
+
+    $("ox-pv-count").textContent = images.length
+      ? "عدد الصور الجاهزة: " + images.length
+      : "لم يتم اختيار صور صالحة. اختر صورًا بحجم أقل من 15 ميجابايت للصورة.";
+
+    $("ox-pv-create").disabled = images.length === 0;
+  });
+
+  $("ox-pv-create").addEventListener("click", async () => {
+    if (busy || !images.length) return;
+
+    const canvas = document.createElement("canvas");
+    const [width, height] = $("ox-pv-size").value.split(",").map(Number);
+    const duration = Number($("ox-pv-duration").value);
+    const totalTime = duration * images.length * 1000;
+
+    canvas.width = width;
+    canvas.height = height;
+
+    if (!canvas.captureStream || !window.MediaRecorder) {
+      $("ox-pv-status").textContent = "المتصفح لا يدعم إنشاء الفيديو. جرّب Chrome محدثًا.";
+      return;
+    }
+
+    const ctx = canvas.getContext("2d");
+    const stream = canvas.captureStream(30);
+    const mime = [
+      "video/webm;codecs=vp9",
+      "video/webm;codecs=vp8",
+      "video/webm"
+    ].find(type => MediaRecorder.isTypeSupported(type));
+
+    if (!mime) {
+      stream.getTracks().forEach(track => track.stop());
+      $("ox-pv-status").textContent = "صيغة الفيديو غير مدعومة في هذا المتصفح.";
+      return;
+    }
+
+    busy = true;
+    $("ox-pv-create").disabled = true;
+    $("ox-pv-status").textContent = "جاري إنشاء الفيديو... لا تغلق الصفحة.";
+
+    const recorder = new MediaRecorder(stream, { mimeType: mime });
+    const chunks = [];
+
+    recorder.ondataavailable = event => {
+      if (event.data && event.data.size) chunks.push(event.data);
+    };
+
+    const stopped = new Promise((resolve, reject) => {
+      recorder.onstop = resolve;
+      recorder.onerror = () => reject(new Error("فشل التسجيل"));
+    });
+
+    function drawImageCover(img, alpha = 1) {
+      const scale = Math.max(width / img.width, height / img.height);
+      const w = img.width * scale;
+      const h = img.height * scale;
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(img, (width - w) / 2, (height - h) / 2, w, h);
+      ctx.globalAlpha = 1;
+    }
+
+    try {
+      recorder.start();
+
+      const start = performance.now();
+
+      await new Promise(resolve => {
+        function frame(now) {
+          const elapsed = now - start;
+          const index = Math.min(
+            images.length - 1,
+            Math.floor(elapsed / (duration * 1000))
+          );
+
+          const local = elapsed - index * duration * 1000;
+          const fadeTime = 500;
+
+          ctx.fillStyle = "#000";
+          ctx.fillRect(0, 0, width, height);
+
+          if (index > 0 && local < fadeTime) {
+            drawImageCover(images[index - 1].img, 1);
+            drawImageCover(images[index].img, local / fadeTime);
+          } else {
+            drawImageCover(images[index].img, 1);
+          }
+
+          if (elapsed >= totalTime) {
+            recorder.stop();
+            resolve();
+            return;
+          }
+
+          requestAnimationFrame(frame);
+        }
+
+        requestAnimationFrame(frame);
+      });
+
+      await stopped;
+
+      const blob = new Blob(chunks, { type: "video/webm" });
+
+      if (outputUrl) URL.revokeObjectURL(outputUrl);
+      outputUrl = URL.createObjectURL(blob);
+
+      $("ox-pv-preview").src = outputUrl;
+      $("ox-pv-preview").style.display = "block";
+      $("ox-pv-download").href = outputUrl;
+      $("ox-pv-download").hidden = false;
+
+      $("ox-pv-status").textContent = "تم إنشاء الفيديو. يمكنك معاينته وتحميله الآن.";
+    } catch (error) {
+      $("ox-pv-status").textContent = "حدث خطأ أثناء إنشاء الفيديو. جرّب صورًا أخرى أو متصفحًا محدثًا.";
+    } finally {
+      stream.getTracks().forEach(track => track.stop());
+      busy = false;
+      $("ox-pv-create").disabled = images.length === 0;
+    }
+  });
+})();
+</script>
 </body>
 </html>
