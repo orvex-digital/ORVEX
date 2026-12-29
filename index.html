@@ -1180,7 +1180,49 @@ $('orvex-status').textContent='تمت المعالجة. الحجم الناتج:
 (()=>{
 const $=id=>document.getElementById(id);
 let videoURL=null;
+$('ox-translate-btn').onclick=async()=>{
+ const input=$('ox-translate-input').value.trim();
+ const from=$('ox-translate-from').value;
+ const to=$('ox-translate-to').value;
+ const status=$('ox-translate-status');
+ const btn=$('ox-translate-btn');
 
+ if(!input){status.textContent='اكتب النص أولًا';return;}
+ if(from===to){status.textContent='اختر لغتين مختلفتين';return;}
+ if(input.length>4500){status.textContent='النص طويل، قسّمه لأجزاء';return;}
+
+ btn.disabled=true;
+ status.textContent='جاري الترجمة...';
+
+ try{
+  const url='https://api.mymemory.translated.net/get?q='+
+  encodeURIComponent(input)+'&langpair='+from+'|'+to;
+
+  const response=await fetch(url);
+  if(!response.ok)throw new Error();
+
+  const data=await response.json();
+  if(!data.responseData.translatedText)throw new Error();
+
+  $('ox-translate-output').value=data.responseData.translatedText;
+  status.textContent='تمت الترجمة';
+ }catch(e){
+  status.textContent='تعذرت الترجمة. تحقق من الإنترنت وحاول مجددًا.';
+ }
+ btn.disabled=false;
+};
+
+$('ox-translate-copy').onclick=async()=>{
+ const output=$('ox-translate-output');
+ if(!output.value.trim())return;
+ try{
+  await navigator.clipboard.writeText(output.value);
+  $('ox-translate-status').textContent='تم نسخ الترجمة';
+ }catch(e){
+  output.select();
+  $('ox-translate-status').textContent='انسخ النص المحدد يدويًا';
+ }
+};
 $('ox-file').onchange=async()=>{
  const f=$('ox-file').files[0];
  if(!f)return;
