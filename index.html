@@ -1105,7 +1105,43 @@ $('orvex-status').textContent='تمت المعالجة. الحجم الناتج:
   </style>
 <section id="orvex-extra" dir="rtl" style="max-width:900px;margin:30px auto;padding:20px;background:#111a30;color:white;border-radius:16px">
   <h2>مركز أدوات ORVEX</h2>
+<div style="padding:15px;margin:15px 0;background:#202b46;border-radius:12px">
+<h3>أداة الترجمة بين اللغات</h3>
 
+<select id="ox-translate-from">
+<option value="ar">العربية</option>
+<option value="en">الإنجليزية</option>
+<option value="fr">الفرنسية</option>
+<option value="de">الألمانية</option>
+<option value="es">الإسبانية</option>
+<option value="tr">التركية</option>
+<option value="it">الإيطالية</option>
+<option value="pt">البرتغالية</option>
+<option value="ru">الروسية</option>
+<option value="zh">الصينية</option>
+<option value="ja">اليابانية</option>
+</select>
+
+<select id="ox-translate-to">
+<option value="en">الإنجليزية</option>
+<option value="ar">العربية</option>
+<option value="fr">الفرنسية</option>
+<option value="de">الألمانية</option>
+<option value="es">الإسبانية</option>
+<option value="tr">التركية</option>
+<option value="it">الإيطالية</option>
+<option value="pt">البرتغالية</option>
+<option value="ru">الروسية</option>
+<option value="zh">الصينية</option>
+<option value="ja">اليابانية</option>
+</select>
+
+<textarea id="ox-translate-input" rows="5" placeholder="اكتب النص هنا"></textarea>
+<button type="button" id="ox-translate-btn">ترجم الآن</button>
+<button type="button" id="ox-translate-copy">نسخ الترجمة</button>
+<textarea id="ox-translate-output" rows="5" readonly placeholder="الترجمة ستظهر هنا"></textarea>
+<p id="ox-translate-status">جاهز للترجمة</p>
+</div>
   <div style="padding:15px;margin:15px 0;background:#202b46;border-radius:12px">
     <h3>1. قارئ الملفات النصية</h3>
     <input type="file" id="ox-file" accept=".txt,.csv,.json,.md">
