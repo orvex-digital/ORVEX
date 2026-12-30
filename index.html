@@ -1724,11 +1724,10 @@ if(!result.text || !result.text.trim()){
     try {
       if (!engine) {
         const lib = await import(
-                    'https://esm.sh/nabra-tts@0'
-        );
+          'https://cdn.jsdelivr.net/npm/nabra-tts@0/+esm'
+                    );
         status.textContent = 'تم تحميل المكتبة، جاري تجهيز الصوت...';
-        engine = await lib.NabraTTS.load({ dtype: 'fp16' });
-      }
+        engine = await lib.NabraTTS.load();
 
       status.textContent = 'جاري إنشاء الصوت...';
       const result = await engine.generate(text);
