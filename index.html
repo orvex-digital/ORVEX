@@ -1842,6 +1842,145 @@ $('ox-pdf').onclick=()=>{
   };
 })();
 </script>
-    
+    <script>
+(()=>{
+ const modal=document.getElementById('orvex-modal');
+ const extra=document.getElementById('orvex-extra');
+ if(!modal||!extra)return;
+
+ const textPane=document.getElementById('orvex-pane-text');
+ const imagePane=document.getElementById('orvex-pane-images');
+ const extraPane=document.getElementById('orvex-pane-extra');
+ const title=modal.querySelector('.orvex-modal-head h2');
+
+ textPane.appendChild(document.getElementById('text-tools'));
+ imagePane.appendChild(document.getElementById('image-tools'));
+ extraPane.appendChild(extra);
+
+ modal.querySelector('.orvex-tabs').style.display='none';
+
+ const tools=[
+  ['translation',extra.querySelector('#ox-translate-from')?.parentElement],
+  ['files',extra.querySelector('#ox-file')?.parentElement],
+  ['audio',extra.querySelector('#ox-speech-text')?.parentElement],
+  ['transcribe',document.getElementById('ox-transcribe-card')],
+  ['video',extra.querySelector('#ox-video-file')?.parentElement],
+  ['pdf',extra.querySelector('#ox-pdf-text')?.parentElement],
+  ['photo-video',document.getElementById('ox-photo-video-card')]
+ ];
+
+ tools.forEach(([name,element])=>{
+  if(element){
+   element.dataset.orvexTool=name;
+   element.classList.add('orvex-hidden-tool');
+  }
+ });
+
+ const css=document.createElement('style');
+ css.textContent=`
+  #orvex-modal{
+   position:fixed!important;
+   inset:0!important;
+   z-index:999999!important;
+   overflow-y:auto!important;
+  }
+  #orvex-modal .orvex-window{
+   max-height:calc(100dvh - 24px);
+   overflow-y:auto;
+   margin:12px auto!important;
+  }
+  #orvex-modal .orvex-tabs{
+   display:none!important;
+  }
+  #orvex-modal .orvex-pane{
+   display:none!important;
+  }
+  #orvex-modal .orvex-pane.active{
+   display:block!important;
+  }
+  #orvex-modal .orvex-hidden-tool{
+   display:none!important;
+  }
+  #orvex-modal .orvex-visible-tool{
+   display:block!important;
+   width:100%!important;
+   box-sizing:border-box!important;
+   margin:10px 0!important;
+  }
+ `;
+ document.head.appendChild(css);
+
+ function open(name,label){
+  textPane.classList.remove('active');
+  imagePane.classList.remove('active');
+  extraPane.classList.remove('active');
+
+  tools.forEach(([key,element])=>{
+   if(element){
+    element.classList.remove('orvex-visible-tool');
+    element.classList.add('orvex-hidden-tool');
+   }
+  });
+
+  if(name==='text'){
+   textPane.classList.add('active');
+  }else if(name==='images'){
+   imagePane.classList.add('active');
+  }else{
+   extraPane.classList.add('active');
+   const selected=tools.find(([key])=>key===name);
+   if(selected&&selected[1]){
+    selected[1].classList.remove('orvex-hidden-tool');
+    selected[1].classList.add('orvex-visible-tool');
+   }
+  }
+
+  title.textContent=label;
+  modal.classList.add('open');
+  document.body.style.overflow='hidden';
+ }
+
+ function close(){
+  modal.classList.remove('open');
+  document.body.style.overflow='';
+ }
+
+ document.getElementById('orvex-modal-close').onclick=close;
+
+ modal.addEventListener('click',e=>{
+  if(e.target===modal)close();
+ });
+
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')close();
+ });
+
+ document.addEventListener('click',e=>{
+  const link=e.target.closest('a.service-card');
+  if(!link)return;
+
+  const href=link.getAttribute('href');
+  const search=(link.dataset.search||'').toLowerCase();
+
+  if(href==='#text-tools'){
+   e.preventDefault();
+   open('text','أدوات النصوص');
+  }else if(href==='#image-tools'){
+   e.preventDefault();
+   open('images','أدوات الصور');
+  }else if(href==='#orvex-extra'){
+   e.preventDefault();
+
+   if(search.includes('ترجمة')||search.includes('لغات')){
+    open('translation','الترجمة واللغات');
+   }else if(search.includes('صوت')||search.includes('كلام')){
+    open('audio','تحويل النص إلى صوت');
+   }else if(search.includes('ملفات')||search.includes('pdf')){
+    open('files','قارئ الملفات');
+   }
+  }
+ });
+})();
+    </script>
 </body>
 </html>
