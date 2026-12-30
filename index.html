@@ -1497,83 +1497,82 @@ $('ox-pdf').onclick=()=>{
  }
 
  async function videoAudio(f){
-  const v=document.createElement('video');
-  const url=URL.createObjectURL(f);
-  let stream=null,recorder=null;
+ const v=document.createElement('video');
+ const url=URL.createObjectURL(f);
+ let stream=null,recorder=null;
 
-  try{
-   v.preload='auto';
-   v.playsInline=true;
-   v.src=url;
+ try{
+  v.preload='auto';
+  v.playsInline=true;
+  v.src=url;
 
-   await new Promise((resolve,reject)=>{
-    v.onloadedmetadata=resolve;
-    v.onerror=()=>reject(new Error('تعذر فتح الفيديو.'));
-    v.load();
-   });
-
-   const capture=v.captureStream||v.mozCaptureStream;
-   if(!capture)throw new Error('متصفحك لا يدعم استخراج صوت الفيديو. استخدم Chrome حديثًا.');
-
-   stream=capture.call(v);
-const audioTracks=stream.getAudioTracks();
-
-if(!audioTracks.length)
- throw new Error('الفيديو لا يحتوي على مسار صوتي.');
-
-if(!window.MediaRecorder)
- throw new Error('المتصفح لا يدعم استخراج صوت الفيديو.');
-
-const mime=['audio/webm;codecs=opus','audio/webm']
- .find(t=>MediaRecorder.isTypeSupported(t));
-
-if(!mime)throw new Error('صيغة تسجيل الصوت غير مدعومة.');
-
-const audioOnlyStream=new MediaStream(audioTracks);
-const chunks=[];
-
-recorder=new MediaRecorder(audioOnlyStream,{mimeType:mime});
-recorder.ondataavailable=e=>{
- if(e.data.size)chunks.push(e.data);
-};
-
-const stopped=new Promise((resolve,reject)=>{
- recorder.onstop=resolve;
- recorder.onerror=()=>reject(new Error('فشل استخراج صوت الفيديو.'));
-});
-
-status.textContent='جارٍ استخراج صوت الفيديو بالكامل...';
-await v.play();
-recorder.start(500);
-
-await new Promise((resolve,reject)=>{
- v.onended=resolve;
- v.onerror=()=>reject(new Error('تعذر تشغيل الفيديو حتى النهاية.'));
-});
-
-recorder.stop();
-await stopped;
-
-   await new Promise((resolve,reject)=>{
-    v.onended=resolve;
-    v.onerror=()=>reject(new Error('تعذر تشغيل الفيديو حتى النهاية.'));
-   });
-
-   recorder.stop();
-   await stopped;
-
-   const blob=new Blob(chunks,{type:mime});
-   if(!blob.size)throw new Error('لم يتم استخراج صوت من الفيديو.');
-   return await blob.arrayBuffer();
-
-  }finally{
-   if(recorder&&recorder.state!=='inactive')recorder.stop();
-   if(stream)stream.getTracks().forEach(t=>t.stop());
-   v.pause();
-   v.removeAttribute('src');
+  await new Promise((resolve,reject)=>{
+   v.onloadedmetadata=resolve;
+   v.onerror=()=>reject(new Error('تعذر فتح الفيديو.'));
    v.load();
-   URL.revokeObjectURL(url);
-  }
+  });
+
+  const capture=v.captureStream||v.mozCaptureStream;
+  if(!capture)
+   throw new Error('متصفحك لا يدعم استخراج صوت الفيديو.');
+
+  stream=capture.call(v);
+  const audioTracks=stream.getAudioTracks();
+
+  if(!audioTracks.length)
+   throw new Error('الفيديو لا يحتوي على مسار صوتي.');
+
+  if(!window.MediaRecorder)
+   throw new Error('المتصفح لا يدعم استخراج الصوت.');
+
+  const mime=['audio/webm;codecs=opus','audio/webm']
+   .find(t=>MediaRecorder.isTypeSupported(t));
+
+  if(!mime)
+   throw new Error('صيغة تسجيل الصوت غير مدعومة.');
+
+  const audioOnlyStream=new MediaStream(audioTracks);
+  const chunks=[];
+
+  recorder=new MediaRecorder(audioOnlyStream,{mimeType:mime});
+
+  recorder.ondataavailable=e=>{
+   if(e.data.size)chunks.push(e.data);
+  };
+
+  const stopped=new Promise((resolve,reject)=>{
+   recorder.onstop=resolve;
+   recorder.onerror=()=>reject(new Error('فشل استخراج صوت الفيديو.'));
+  });
+
+  const ended=new Promise((resolve,reject)=>{
+   v.onended=resolve;
+   v.onerror=()=>reject(new Error('تعذر تشغيل الفيديو.'));
+  });
+
+  status.textContent='جارٍ استخراج صوت الفيديو...';
+  recorder.start(500);
+  await v.play();
+  await ended;
+
+  recorder.stop();
+  await stopped;
+
+  const blob=new Blob(chunks,{type:mime});
+
+  if(!blob.size)
+   throw new Error('لم يتم استخراج صوت الفيديو.');
+
+  return await blob.arrayBuffer();
+
+ }finally{
+  if(recorder&&recorder.state!=='inactive')recorder.stop();
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  v.pause();
+  v.removeAttribute('src');
+  v.load();
+  URL.revokeObjectURL(url);
+ }
  }
 
  convert.onclick=async()=>{
