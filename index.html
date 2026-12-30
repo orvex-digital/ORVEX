@@ -1490,49 +1490,108 @@ $('ox-pdf').onclick=()=>{
    :'حدثت مشكلة أثناء التعرف على الصوت: '+event.error;
  };
 
- recognition.onend=()=>{
-  recording=false;
-  start.disabled=false;
-  stop.disabled=true;
-  if(status.textContent.includes('جاري الاستماع')){
-   status.textContent='انتهى التسجيل. يمكنك بدء تسجيل جديد.';
-  }
- };
+<script>
+(()=>{
+ const speechCard=document.getElementById('ox-speech-text')?.parentElement;
+ if(!speechCard || document.getElementById('ox-transcribe-card'))return;
 
- start.onclick=()=>{
-  if(recording)return;
-  finalText=output.value.trim();
-  if(finalText)finalText+=' ';
+ const card=document.createElement('div');
+ card.id='ox-transcribe-card';
+ card.style.cssText='padding:15px;margin:15px 0;background:#202b46;border-radius:12px;color:white';
+ card.innerHTML=`
+  <h3>تحويل الصوت إلى نص</h3>
+  <p>اختر تسجيلًا صوتيًا من هاتفك لتحويل الكلام إلى نص مكتوب.</p>
+  <input id="ox-audio-upload" type="file" accept="audio/*" style="width:100%;margin:10px 0">
+  <button type="button" id="ox-audio-convert">تحويل التسجيل إلى نص</button>
+  <textarea id="ox-transcript" rows="6" style="width:100%;box-sizing:border-box;margin-top:12px" placeholder="النص المستخرج سيظهر هنا"></textarea>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+   <button type="button" id="ox-copy-transcript">نسخ النص</button>
+   <button type="button" id="ox-clear-transcript">مسح</button>
+  </div>
+  <p id="ox-record-status">اختر ملفًا صوتيًا للبدء.</p>
+ `;
+ speechCard.insertAdjacentElement('afterend',card);
+
+ const file=document.getElementById('ox-audio-upload');
+ const convert=document.getElementById('ox-audio-convert');
+ const output=document.getElementById('ox-transcript');
+ const status=document.getElementById('ox-record-status');
+ let transcriber=null;
+
+ convert.onclick=async()=>{
+  if(!file.files.length){
+   status.textContent='اختر ملفًا صوتيًا أولًا.';
+   return;
+  }
+
+  convert.disabled=true;
   try{
-   recognition.start();
-  }catch(e){
-   status.textContent='انتظر لحظة ثم حاول بدء التسجيل مرة أخرى.';
-  }
- };
+   status.textContent='جارٍ تجهيز أداة التحويل لأول استخدام...';
 
- stop.onclick=()=>{
-  if(recording)recognition.stop();
+   if(!transcriber){
+    const {pipeline,env}=await import(
+     'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2'
+    );
+    env.allowLocalModels=false;
+    transcriber=await pipeline(
+     'automatic-speech-recognition',
+     'onnx-community/whisper-tiny',
+     {dtype:'q8'}
+    );
+   }
+
+   status.textContent='جارٍ قراءة التسجيل...';
+   const buffer=await file.files[0].arrayBuffer();
+   const AudioCtx=window.AudioContext||window.webkitAudioContext;
+   const ctx=new AudioCtx();
+   const decoded=await ctx.decodeAudioData(buffer);
+
+   const offline=new OfflineAudioContext(
+    1,
+    Math.ceil(decoded.duration*16000),
+    16000
+   );
+   const source=offline.createBufferSource();
+   source.buffer=decoded;
+   source.connect(offline.destination);
+   source.start();
+   const rendered=await offline.startRendering();
+   const audio=rendered.getChannelData(0);
+
+   status.textContent='جارٍ تحويل التسجيل إلى نص...';
+   const result=await transcriber(
+    {raw:audio,sampling_rate:16000},
+    {language:'arabic',task:'transcribe'}
+   );
+
+   output.value=result.text||'لم يتم العثور على كلام واضح.';
+   status.textContent='انتهى تحويل التسجيل بنجاح.';
+   await ctx.close();
+
+  }catch(error){
+   status.textContent='تعذر التحويل: '+error.message;
+  }finally{
+   convert.disabled=false;
+  }
  };
 
  document.getElementById('ox-copy-transcript').onclick=async()=>{
   if(!output.value.trim()){
-   status.textContent='لا يوجد نص لنسخه';
+   status.textContent='لا يوجد نص لنسخه.';
    return;
   }
   try{
    await navigator.clipboard.writeText(output.value);
-   status.textContent='تم نسخ النص';
+   status.textContent='تم نسخ النص.';
   }catch(e){
    output.select();
-   status.textContent='حدد النص وانسخه يدويًا';
+   status.textContent='حدد النص وانسخه يدويًا.';
   }
  };
 
  document.getElementById('ox-clear-transcript').onclick=()=>{
-  if(recording)recognition.stop();
   output.value='';
-  finalText='';
-  status.textContent='تم مسح النص. جاهز للتسجيل.';
+  status.textContent='تم مسح النص.';
  };
 })();
 </script>
