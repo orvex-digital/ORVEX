@@ -1921,7 +1921,8 @@ $('ox-pdf').onclick=()=>{
     element.classList.add('orvex-hidden-tool');
    }
   });
-
+const transcribe=document.getElementById('ox-transcribe-card');
+if(transcribe) transcribe.style.setProperty('display', name==='video'?'none':'block','important');
   if(name==='text'){
    textPane.classList.add('active');
   }else if(name==='images'){
