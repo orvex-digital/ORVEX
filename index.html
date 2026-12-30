@@ -1237,48 +1237,7 @@ $('ox-download').onclick=()=>{
  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='orvex.txt';a.click();
  URL.revokeObjectURL(a.href);
 };
-$('ox-speak').onclick=()=>{
- const text=$('ox-speech-text').value.trim();
- if(!text){
-  $('ox-status').textContent='اكتب نصًا أولًا';
-  return;
- }
- if(!window.speechSynthesis){
-  $('ox-status').textContent='المتصفح لا يدعم تحويل النص إلى صوت';
-  return;
- }
 
- speechSynthesis.cancel();
-
- const speak=()=>{
-  const u=new SpeechSynthesisUtterance(text);
-  u.lang='ar-EG';
-  u.rate=1;
-  u.pitch=1;
-
-  const voices=speechSynthesis.getVoices();
-  const arabic=voices.find(v=>v.lang.toLowerCase().startsWith('ar'));
-  if(arabic)u.voice=arabic;
-
-  u.onstart=()=>{$('ox-status').textContent='جاري تشغيل الصوت';};
-  u.onend=()=>{$('ox-status').textContent='انتهت القراءة';};
-  u.onerror=()=>{$('ox-status').textContent='تعذر تشغيل الصوت. تحقق من محرك تحويل النص إلى كلام في الهاتف.';};
-
-  speechSynthesis.speak(u);
- };
-
- if(speechSynthesis.getVoices().length){
-  speak();
- }else{
-  speechSynthesis.onvoiceschanged=()=>{
-   speechSynthesis.onvoiceschanged=null;
-   speak();
-  };
-  setTimeout(()=>{
-   if(!speechSynthesis.speaking)speak();
-  },1000);
- }
-};
 
 $('ox-stop').onclick=()=>{
  if(window.speechSynthesis)speechSynthesis.cancel();
