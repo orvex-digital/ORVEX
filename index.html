@@ -1499,7 +1499,9 @@ $('ox-pdf').onclick=()=>{
  async function videoAudio(f){
  const v=document.createElement('video');
  const url=URL.createObjectURL(f);
- let stream=null,recorder=null;
+ let recorder=null;
+ let audioContext=null;
+ let stream=null;
 
  try{
   v.preload='auto';
@@ -1512,29 +1514,25 @@ $('ox-pdf').onclick=()=>{
    v.load();
   });
 
-  const capture=v.captureStream||v.mozCaptureStream;
-  if(!capture)
-   throw new Error('متصفحك لا يدعم استخراج صوت الفيديو.');
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx)throw new Error('المتصفح لا يدعم معالجة الصوت.');
 
-  stream=capture.call(v);
-  const audioTracks=stream.getAudioTracks();
+  audioContext=new AudioCtx();
+  await audioContext.resume();
 
-  if(!audioTracks.length)
-   throw new Error('الفيديو لا يحتوي على مسار صوتي.');
+  const source=audioContext.createMediaElementSource(v);
+  const destination=audioContext.createMediaStreamDestination();
 
-  if(!window.MediaRecorder)
-   throw new Error('المتصفح لا يدعم استخراج الصوت.');
+  source.connect(destination);
+  stream=destination.stream;
 
   const mime=['audio/webm;codecs=opus','audio/webm']
    .find(t=>MediaRecorder.isTypeSupported(t));
 
-  if(!mime)
-   throw new Error('صيغة تسجيل الصوت غير مدعومة.');
+  if(!mime)throw new Error('صيغة تسجيل الصوت غير مدعومة.');
 
-  const audioOnlyStream=new MediaStream(audioTracks);
   const chunks=[];
-
-  recorder=new MediaRecorder(audioOnlyStream,{mimeType:mime});
+  recorder=new MediaRecorder(stream,{mimeType:mime});
 
   recorder.ondataavailable=e=>{
    if(e.data.size)chunks.push(e.data);
@@ -1542,7 +1540,7 @@ $('ox-pdf').onclick=()=>{
 
   const stopped=new Promise((resolve,reject)=>{
    recorder.onstop=resolve;
-   recorder.onerror=()=>reject(new Error('فشل استخراج صوت الفيديو.'));
+   recorder.onerror=()=>reject(new Error('فشل استخراج الصوت.'));
   });
 
   const ended=new Promise((resolve,reject)=>{
@@ -1550,7 +1548,8 @@ $('ox-pdf').onclick=()=>{
    v.onerror=()=>reject(new Error('تعذر تشغيل الفيديو.'));
   });
 
-  status.textContent='جارٍ استخراج صوت الفيديو...';
+  status.textContent='جارٍ استخراج الصوت بدون تشغيله على السماعة...';
+
   recorder.start(500);
   await v.play();
   await ended;
@@ -1568,6 +1567,7 @@ $('ox-pdf').onclick=()=>{
  }finally{
   if(recorder&&recorder.state!=='inactive')recorder.stop();
   if(stream)stream.getTracks().forEach(t=>t.stop());
+  if(audioContext)await audioContext.close();
   v.pause();
   v.removeAttribute('src');
   v.load();
