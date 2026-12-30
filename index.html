@@ -1928,11 +1928,16 @@ $('ox-pdf').onclick=()=>{
    imagePane.classList.add('active');
   }else{
    extraPane.classList.add('active');
-   const selected=tools.find(([key])=>key===name);
-   if(selected&&selected[1]){
-    selected[1].classList.remove('orvex-hidden-tool');
-    selected[1].classList.add('orvex-visible-tool');
-   }
+   const selectedKeys = name === 'video'
+ ? ['video','photo-video']
+ : [name];
+
+tools.forEach(([key,element])=>{
+ if(selectedKeys.includes(key)&&element){
+  element.classList.remove('orvex-hidden-tool');
+  element.classList.add('orvex-visible-tool');
+ }
+});
   }
 
   title.textContent=label;
