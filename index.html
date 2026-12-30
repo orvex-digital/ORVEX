@@ -1284,13 +1284,31 @@ $('ox-stop').onclick=()=>{
  if(window.speechSynthesis)speechSynthesis.cancel();
 };
 $('ox-video-file').onchange=()=>{
- const f=$('ox-video-file').files[0];if(!f)return;
+ const f=$('ox-video-file').files[0];
+ const info=$('ox-video-info');
+ const v=$('ox-video');
+ const snap=$('ox-snapshot');
+
+ if(!f){
+  info.textContent='لم يتم اختيار فيديو.';
+  return;
+ }
+
  if(videoURL)URL.revokeObjectURL(videoURL);
+
  videoURL=URL.createObjectURL(f);
- const v=$('ox-video');v.src=videoURL;v.style.display='block';
+ info.textContent='تم اختيار: '+f.name+' — جارٍ تحميل الفيديو...';
+ v.src=videoURL;
+ v.style.display='block';
+ snap.disabled=true;
+
  v.onloadedmetadata=()=>{
- $('ox-video-info').textContent='المدة: '+v.duration.toFixed(1)+' ثانية — الأبعاد: '+v.videoWidth+' × '+v.videoHeight;
- $('ox-snapshot').disabled=false;
+  info.textContent='تم تحميل: '+f.name+' — المدة: '+v.duration.toFixed(1)+' ثانية';
+  snap.disabled=false;
+ };
+
+ v.onerror=()=>{
+  info.textContent='تعذر فتح الفيديو أو أن صيغته غير مدعومة.';
  };
 };
 $('ox-snapshot').onclick=()=>{
