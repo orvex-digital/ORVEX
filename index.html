@@ -1617,12 +1617,17 @@ $('ox-pdf').onclick=()=>{
 
     status.textContent='جارٍ تفريغ التسجيل كاملًا. قد يستغرق وقتًا حسب طوله وإمكانيات الهاتف...';
 
-    const result=await transcriber(audio,{
-     chunk_length_s:30,
-     stride_length_s:5,
-     language:'arabic',
-     task:'transcribe'
-    });
+   const result=await transcriber(audio,{
+ sampling_rate:16000,
+ chunk_length_s:30,
+ stride_length_s:5,
+ language:'arabic',
+ task:'transcribe'
+});
+
+if(!result.text || !result.text.trim()){
+ throw new Error('لم يستطع النموذج استخراج كلام واضح من الفيديو.');
+}
 
     output.value=result.text||'لم يتم العثور على كلام واضح.';
     status.textContent='انتهى التفريغ. راجع النص للتأكد من دقته.';
