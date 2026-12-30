@@ -1516,29 +1516,43 @@ $('ox-pdf').onclick=()=>{
    if(!capture)throw new Error('متصفحك لا يدعم استخراج صوت الفيديو. استخدم Chrome حديثًا.');
 
    stream=capture.call(v);
-   if(!stream.getAudioTracks().length)
-    throw new Error('الفيديو لا يحتوي على مسار صوتي.');
+const audioTracks=stream.getAudioTracks();
 
-   if(!window.MediaRecorder)
-    throw new Error('المتصفح لا يدعم استخراج صوت الفيديو.');
+if(!audioTracks.length)
+ throw new Error('الفيديو لا يحتوي على مسار صوتي.');
 
-   const mime=['audio/webm;codecs=opus','audio/webm']
-    .find(t=>MediaRecorder.isTypeSupported(t));
+if(!window.MediaRecorder)
+ throw new Error('المتصفح لا يدعم استخراج صوت الفيديو.');
 
-   if(!mime)throw new Error('صيغة تسجيل الصوت غير مدعومة.');
+const mime=['audio/webm;codecs=opus','audio/webm']
+ .find(t=>MediaRecorder.isTypeSupported(t));
 
-   const chunks=[];
-   recorder=new MediaRecorder(stream,{mimeType:mime});
-   recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+if(!mime)throw new Error('صيغة تسجيل الصوت غير مدعومة.');
 
-   const stopped=new Promise((resolve,reject)=>{
-    recorder.onstop=resolve;
-    recorder.onerror=()=>reject(new Error('فشل استخراج صوت الفيديو.'));
-   });
+const audioOnlyStream=new MediaStream(audioTracks);
+const chunks=[];
 
-   status.textContent='جارٍ استخراج صوت الفيديو بالكامل...';
-   recorder.start(500);
-   await v.play();
+recorder=new MediaRecorder(audioOnlyStream,{mimeType:mime});
+recorder.ondataavailable=e=>{
+ if(e.data.size)chunks.push(e.data);
+};
+
+const stopped=new Promise((resolve,reject)=>{
+ recorder.onstop=resolve;
+ recorder.onerror=()=>reject(new Error('فشل استخراج صوت الفيديو.'));
+});
+
+status.textContent='جارٍ استخراج صوت الفيديو بالكامل...';
+await v.play();
+recorder.start(500);
+
+await new Promise((resolve,reject)=>{
+ v.onended=resolve;
+ v.onerror=()=>reject(new Error('تعذر تشغيل الفيديو حتى النهاية.'));
+});
+
+recorder.stop();
+await stopped;
 
    await new Promise((resolve,reject)=>{
     v.onended=resolve;
