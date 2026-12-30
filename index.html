@@ -1517,9 +1517,9 @@ $('ox-pdf').onclick=()=>{
 
    status.textContent='جارٍ تحويل التسجيل إلى نص...';
    const result=await transcriber(
-    {raw:audio,sampling_rate:16000},
-    {language:'arabic',task:'transcribe'}
-   );
+ audio,
+ {sampling_rate:16000,language:'arabic',task:'transcribe'}
+);
 
    output.value=result.text||'لم يتم العثور على كلام واضح.';
    status.textContent='انتهى تحويل التسجيل بنجاح.';
