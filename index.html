@@ -1842,6 +1842,101 @@ $('ox-pdf').onclick=()=>{
   };
 })();
 </script>
-    
+    <script>
+(()=>{
+ const modal=document.getElementById('orvex-modal');
+ const extra=document.getElementById('orvex-extra');
+ if(!modal||!extra)return;
+
+ const panes={
+  text:document.getElementById('orvex-pane-text'),
+  images:document.getElementById('orvex-pane-images'),
+  extra:document.getElementById('orvex-pane-extra')
+ };
+
+ document.getElementById('text-tools') &&
+  panes.text.appendChild(document.getElementById('text-tools'));
+
+ document.getElementById('image-tools') &&
+  panes.images.appendChild(document.getElementById('image-tools'));
+
+ panes.extra.appendChild(extra);
+
+ const style=document.createElement('style');
+ style.textContent=`
+  #orvex-modal .orvex-tabs{display:none!important}
+  #orvex-modal #orvex-extra>div.orvex-tool-hidden{
+   display:none!important
+  }
+ `;
+ document.head.appendChild(style);
+
+ const cards=[...extra.children].filter(el=>el.tagName==='DIV');
+
+ cards.forEach(card=>{
+  if(card.querySelector('#ox-translate-from'))card.dataset.tool='translation';
+  else if(card.querySelector('#ox-file'))card.dataset.tool='files';
+  else if(card.querySelector('#ox-pdf-text'))card.dataset.tool='files';
+  else if(card.querySelector('#ox-speech-text'))card.dataset.tool='audio';
+  else if(card.querySelector('#ox-transcript'))card.dataset.tool='audio';
+  else if(card.querySelector('#ox-video-file'))card.dataset.tool='video';
+ });
+
+ function openTool(type){
+  Object.values(panes).forEach(p=>p.classList.remove('active'));
+
+  const pane=type==='text'?'text':type==='images'?'images':'extra';
+  panes[pane].classList.add('active');
+
+  cards.forEach(card=>{
+   const show=type==='all'?false:card.dataset.tool===type;
+   card.classList.toggle('orvex-tool-hidden',!show);
+  });
+
+  modal.classList.add('open');
+  document.body.style.overflow='hidden';
+ }
+
+ function closeTool(){
+  modal.classList.remove('open');
+  document.body.style.overflow='';
+ }
+
+ document.getElementById('orvex-modal-close').onclick=closeTool;
+
+ modal.addEventListener('click',e=>{
+  if(e.target===modal)closeTool();
+ });
+
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')closeTool();
+ });
+
+ document.addEventListener('click',e=>{
+  const link=e.target.closest('a[href="#text-tools"],a[href="#image-tools"],a[href="#orvex-extra"]');
+  if(!link)return;
+
+  const target=link.getAttribute('href');
+  e.preventDefault();
+
+  if(target==='#text-tools')openTool('text');
+  else if(target==='#image-tools')openTool('images');
+  else{
+   const search=(link.dataset.search||'').toLowerCase();
+
+   if(search.includes('ترجمة')||search.includes('لغات')||search.includes('translation'))
+    openTool('translation');
+   else if(search.includes('صوت')||search.includes('كلام')||search.includes('speech'))
+    openTool('audio');
+   else if(search.includes('ملفات')||search.includes('pdf')||search.includes('documents'))
+    openTool('files');
+   else{
+    openTool('all');
+    panes.extra.querySelector('#orvex-extra').scrollIntoView({block:'start'});
+   }
+  }
+ });
+})();
+    </script>
 </body>
 </html>
