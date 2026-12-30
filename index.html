@@ -1728,7 +1728,7 @@ if(!result.text || !result.text.trim()){
                     );
         status.textContent = 'تم تحميل المكتبة، جاري تجهيز الصوت...';
         engine = await lib.NabraTTS.load();
-
+      }
       status.textContent = 'جاري إنشاء الصوت...';
       const result = await engine.generate(text);
       const blob = engine.toWav(result.audio);
