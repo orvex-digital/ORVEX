@@ -1722,7 +1722,6 @@ if(!result.text || !result.text.trim()){
     status.textContent = 'بدأ تحميل محرك الصوت...';
 
     try {
-      if (!engine) {
               if (!engine) {
         const lib = await import(
           'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2'
