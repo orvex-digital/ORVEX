@@ -1702,13 +1702,7 @@ if(!result.text || !result.text.trim()){
   player.style.cssText = 'width:100%;margin-top:12px';
   card.appendChild(player);
 
-  const link = document.createElement('a');
-  link.hidden = true;
-  link.download = 'ORVEX-audio.wav';
-  link.textContent = '⬇ تحميل الصوت WAV';
-  link.style.cssText =
-    'display:block;padding:12px;margin-top:12px;background:#16a34a;color:white;text-align:center;border-radius:10px;text-decoration:none';
-  card.appendChild(link);
+  
 
   let engine = null;
   let audioUrl = null;
@@ -1745,9 +1739,7 @@ if(!result.text || !result.text.trim()){
 
       player.src = audioUrl;
       player.hidden = false;
-      link.href = audioUrl;
-      link.hidden = false;
-
+      
       status.textContent = 'تم إنشاء الصوت. استمع أو حمّل الملف.';
     } catch (err) {
       console.error(err);
