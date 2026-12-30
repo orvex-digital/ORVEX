@@ -1450,6 +1450,12 @@ $('ox-pdf').onclick=()=>{
  const output=document.getElementById('ox-transcript');
  const status=document.getElementById('ox-record-status');
  let transcriber=null;
+  file.onchange=()=>{
+ const f=file.files[0];
+ status.textContent=f
+  ? 'تم اختيار الملف: '+f.name+' — الحجم: '+(f.size/1024/1024).toFixed(2)+' MB'
+  : 'لم يتم اختيار ملف.';
+};
 
  convert.onclick=async()=>{
   if(!file.files.length){
