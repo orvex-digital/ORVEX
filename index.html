@@ -1722,16 +1722,26 @@ if(!result.text || !result.text.trim()){
     status.textContent = 'بدأ تحميل محرك الصوت...';
 
     try {
-              if (!engine) {
+                    if (!engine) {
         const lib = await import(
           'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2'
         );
-        status.textContent = 'جاري تحميل محرك الصوت العربي...';
+
         engine = await lib.pipeline(
           'text-to-speech',
-          'Xenova/mms-tts-ara'
+          'Xenova/mms-tts-ara',
+          {
+            progress_callback: (info) => {
+              if (info.status === 'progress' && info.total) {
+                const loaded = (info.loaded / 1048576).toFixed(1);
+                const total = (info.total / 1048576).toFixed(1);
+                status.textContent =
+                  `تحميل محرك الصوت: ${loaded} من ${total} ميجابايت`;
+              }
+            }
+          }
         );
-      }
+                    }
 
       status.textContent = 'جاري إنشاء الصوت...';
       const result = await engine(text);
